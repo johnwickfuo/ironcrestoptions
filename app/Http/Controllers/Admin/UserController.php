@@ -438,16 +438,10 @@ class UserController extends Controller
             \Illuminate\Support\Facades\Auth::guard('web')->login($user);
             session()->put('admin_impersonation', true);
 
-            return response()->json([
-                'success' => true,
-                'message' => __('Redirecting to user dashboard...'),
-                'redirect_url' => route('user.dashboard')
-            ]);
+            return redirect()->route('user.dashboard');
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => __('An error occurred while trying to login as user.')
-            ], 500);
+            return redirect()->route('admin.users.detail', ['id' => $id])
+                ->with('error', __('An error occurred while trying to login as user.'));
         }
     }
 

@@ -1532,19 +1532,21 @@
                     $('#loading-spinner').removeClass('hidden').addClass('flex');
                     $('#confirm-modal').addClass('hidden').removeClass('flex');
 
+                    if (currentAction === 'login_as') {
+                        const loginAsUrl = @json(\Illuminate\Support\Facades\URL::temporarySignedRoute('admin.users.login-as', now()->addMinutes(30), ['id' => $user->id]));
+                        $('#loading-spinner').addClass('hidden').removeClass('flex');
+                        currentUserId = null;
+                        currentAction = null;
+                        window.open(loginAsUrl, '_blank');
+                        return;
+                    }
+
                     let url = "{{ route('admin.users.bulk-action') }}";
                     let data = {
                         _token: "{{ csrf_token() }}",
                         ids: [currentUserId],
                         action: currentAction
                     };
-
-                    if (currentAction === 'login_as') {
-                        url = "{{ route('admin.users.login-as', ':id') }}".replace(':id', currentUserId);
-                        data = {
-                            _token: "{{ csrf_token() }}"
-                        };
-                    }
 
                     $.ajax({
                         url: url,
@@ -1554,9 +1556,6 @@
                             if (response.success || response.status === 'success') {
                                 if (currentAction === 'delete') {
                                     window.location.href = "{{ route('admin.users.index') }}";
-                                } else if (currentAction === 'login_as') {
-                                    window.open(response.redirect_url, '_blank');
-                                    toastNotification(response.message, 'success');
                                 } else {
                                     // No reload, update content via ajax
                                     updateDetailContent();
